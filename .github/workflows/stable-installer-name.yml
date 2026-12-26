@@ -47,7 +47,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
-          VERSION="${TAG#v}"
+          export VERSION="${TAG#v}"
           python - <<'PY'
           import json, os, re, pathlib
           version = os.environ["VERSION"]
@@ -60,6 +60,8 @@ jobs:
           PY
 
       - name: Commit changes
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
