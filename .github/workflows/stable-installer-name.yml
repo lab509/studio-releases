@@ -1,0 +1,37 @@
+name: Add stable installer name
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.2)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  add-stable-name:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copy versioned installer to fixed name
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          asset=$(gh release view "$TAG" --json assets --jq '.assets[].name | select(test("^Criclly-Studio-Setup-[0-9]+(\\.[0-9]+)*\\.exe$"))' | head -n 1)
+          if [ -z "$asset" ]; then
+            echo "No versioned setup exe found on $TAG. Upload Criclly-Studio-Setup-<version>.exe first, then re-run."
+            exit 1
+          fi
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "Criclly-Studio-Setup.exe"; then
+            echo "Criclly-Studio-Setup.exe already exists on $TAG"; exit 0
+          fi
+          dir=$(mktemp -d)
+          gh release download "$TAG" -p "$asset" -D "$dir"
+          cp "$dir/$asset" "$dir/Criclly-Studio-Setup.exe"
+          gh release upload "$TAG" "$dir/Criclly-Studio-Setup.exe" --clobber
