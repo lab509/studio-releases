@@ -2,11 +2,13 @@
 
 Public release host for Criclly Studio installer.
 
+**Download (latest Windows installer):** <https://github.com/lab509/studio-releases/releases/latest/download/Criclly-Studio-Setup.exe>
+
 ## Files
 - `Criclly-Studio-Setup.exe` (latest installer)
 - `latest.json` (update manifest)
 
 `latest.json` format:
 ```json
-{ "version": "1.0.0", "url": "https://github.com/lab509/criclly-local-studio-releases/releases/latest/download/Criclly-Studio-Setup.exe" }
+{ "version": "1.0.2", "url": "https://github.com/lab509/studio-releases/releases/latest/download/Criclly-Studio-Setup.exe" }
 ```
