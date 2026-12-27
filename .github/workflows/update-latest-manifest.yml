@@ -2,7 +2,7 @@ name: Update latest manifest
 
 on:
   release:
-    types: [published, released, edited, deleted]
+    types: [released, edited, deleted]
   workflow_dispatch:
 
 permissions:

@@ -2,7 +2,7 @@ name: Add stable installer name
 
 on:
   release:
-    types: [published, released, deleted]
+    types: [released, deleted]
   workflow_dispatch:
     inputs:
       tag:
@@ -42,5 +42,11 @@ jobs:
             dir=$(mktemp -d)
             gh release download "$TAG" -p "$asset" -D "$dir"
             cp "$dir/$asset" "$dir/Criclly-Studio-Setup.exe"
-            gh release upload "$TAG" "$dir/Criclly-Studio-Setup.exe" --clobber
+            if ! gh release upload "$TAG" "$dir/Criclly-Studio-Setup.exe" --clobber; then
+              if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "Criclly-Studio-Setup.exe"; then
+                echo "Criclly-Studio-Setup.exe already exists on $TAG (concurrent upload)"
+              else
+                exit 1
+              fi
+            fi
           fi
