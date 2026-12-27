@@ -10,5 +10,5 @@ Public release host for Criclly Studio installer.
 
 `latest.json` format:
 ```json
-{ "version": "1.0.2", "url": "https://github.com/lab509/studio-releases/releases/latest/download/Criclly-Studio-Setup.exe" }
+{ "version": "1.0.3", "url": "https://github.com/lab509/studio-releases/releases/latest/download/Criclly-Studio-Setup.exe" }
 ```
