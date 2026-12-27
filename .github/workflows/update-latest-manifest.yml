@@ -2,7 +2,7 @@ name: Update latest manifest
 
 on:
   release:
-    types: [published, released, edited]
+    types: [published, released, edited, deleted]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          TAG=$(gh release view --json tagName --jq '.tagName')
+          TAG=$(gh release view --json tagName --jq '.tagName' 2>/dev/null || true)
+          if [ -z "$TAG" ]; then
+            echo "No latest release found"
+            exit 0
+          fi
           export VERSION="${TAG#v}"
           python - <<'PY'
           import json, os, re, pathlib
@@ -39,6 +43,10 @@ jobs:
       - name: Commit changes
         run: |
           set -euo pipefail
+          if [ ! -f latest.json ]; then
+            echo "No latest.json to commit"
+            exit 0
+          fi
           VERSION=$(python -c "import json; print(json.load(open('latest.json'))['version'])")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
